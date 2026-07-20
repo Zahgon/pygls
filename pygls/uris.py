@@ -1,26 +1,3 @@
-############################################################################
-# Original work Copyright 2017 Palantir Technologies, Inc.                 #
-# Original work licensed under the MIT License.                            #
-# See ThirdPartyNotices.txt in the project root for license information.   #
-# All modifications Copyright (c) Open Law Library. All rights reserved.   #
-#                                                                          #
-# Licensed under the Apache License, Version 2.0 (the "License")           #
-# you may not use this file except in compliance with the License.         #
-# You may obtain a copy of the License at                                  #
-#                                                                          #
-#     http: // www.apache.org/licenses/LICENSE-2.0                         #
-#                                                                          #
-# Unless required by applicable law or agreed to in writing, software      #
-# distributed under the License is distributed on an "AS IS" BASIS,        #
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. #
-# See the License for the specific language governing permissions and      #
-# limitations under the License.                                           #
-############################################################################
-"""
-A collection of URI utilities with logic built on the VSCode URI library.
-
-https://github.com/Microsoft/vscode-uri/blob/e59cab84f5df6265aed18ae5f43552d3eef13bb9/lib/index.ts
-"""
 from __future__ import annotations
 
 from typing import Optional, Tuple
@@ -38,14 +15,9 @@ URLParts = Tuple[str, str, str, str, str, str]
 def _normalize_win_path(path: str):
     netloc = ""
 
-    # normalize to fwd-slashes on windows,
-    # on other systems bwd-slashes are valid
-    # filename character, eg /f\oo/ba\r.txt
     if IS_WIN:
         path = path.replace("\\", "/")
 
-    # check for authority as used in UNC shares
-    # or use the path as given
     if path[:2] == "//":
         idx = path.index("/", 2)
         if idx == -1:
@@ -54,12 +26,9 @@ def _normalize_win_path(path: str):
             netloc = path[2:idx]
             path = path[idx:]
 
-    # Ensure that path starts with a slash
-    # or that it is at least a slash
     if not path.startswith("/"):
         path = "/" + path
 
-    # Normalize drive paths to lower case
     if RE_DRIVE_LETTER_PATH.match(path):
         path = path[0] + path[1].lower() + path[2:]
 
@@ -86,22 +55,18 @@ def to_fs_path(uri: str) -> str | None:
     path for invalid characters and semantics.
     """
     try:
-        # scheme://netloc/path;parameters?query#fragment
         scheme, netloc, path, _, _, _ = urlparse(uri)
 
         if scheme != "file":
             return None
 
         if netloc and path:
-            # unc path: file://shares/c$/far/boo
             value = f"//{netloc}{path}"
 
         elif RE_DRIVE_LETTER_PATH.match(path):
-            # windows drive letter: file:///C:/far/boo
             value = path[1].lower() + path[2:]
 
         else:
-            # Other path
             value = path
 
         if IS_WIN:
@@ -119,7 +84,6 @@ def uri_scheme(uri: str):
         return None
 
 
-# TODO: Use `URLParts` type
 def uri_with(
     uri: str,
     scheme: Optional[str] = None,
@@ -129,28 +93,7 @@ def uri_with(
     query: Optional[str] = None,
     fragment: Optional[str] = None,
 ):
-    """
-    Return a URI with the given part(s) replaced.
-    Parts are decoded / encoded.
-    """
-    old_scheme, old_netloc, old_path, old_params, old_query, old_fragment = urlparse(
-        uri
-    )
-
-    if path is None:
-        raise Exception("`path` must not be None")
-
-    path, _ = _normalize_win_path(path)
-    return urlunparse(
-        (
-            scheme or old_scheme,
-            netloc or old_netloc,
-            path or old_path,
-            params or old_params,
-            query or old_query,
-            fragment or old_fragment,
-        )
-    )
+    pass
 
 
 def urlparse(uri: str):

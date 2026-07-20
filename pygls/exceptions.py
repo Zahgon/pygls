@@ -1,21 +1,3 @@
-############################################################################
-# Original work Copyright 2018 Palantir Technologies, Inc.                 #
-# Original work licensed under the MIT License.                            #
-# See ThirdPartyNotices.txt in the project root for license information.   #
-# All modifications Copyright (c) Open Law Library. All rights reserved.   #
-#                                                                          #
-# Licensed under the Apache License, Version 2.0 (the "License")           #
-# you may not use this file except in compliance with the License.         #
-# You may obtain a copy of the License at                                  #
-#                                                                          #
-#     http: // www.apache.org/licenses/LICENSE-2.0                         #
-#                                                                          #
-# Unless required by applicable law or agreed to in writing, software      #
-# distributed under the License is distributed on an "AS IS" BASIS,        #
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. #
-# See the License for the specific language governing permissions and      #
-# limitations under the License.                                           #
-############################################################################
 from __future__ import annotations
 
 import traceback
@@ -26,7 +8,6 @@ from lsprotocol.types import ResponseError
 
 
 class JsonRpcException(Exception):
-    """A class used as a base class for json rpc exceptions."""
 
     CODE = -32603
     MESSAGE = ""
@@ -56,30 +37,18 @@ class JsonRpcException(Exception):
 
     @staticmethod
     def from_error(error: ResponseError):
-        for exc_class in _EXCEPTIONS:
-            if exc_class.supports_code(error.code):
-                return exc_class(
-                    code=error.code, message=error.message, data=error.data
-                )
-
-        return JsonRpcException(code=error.code, message=error.message, data=error.data)
+        pass
 
     @classmethod
     def of(cls, exc: Any):
-        """Default ``of`` implementation that raises a ``JsonRpcException`` derived from
-        the given exception
-        """
-        return cls(
-            message=f"{cls.MESSAGE}: {exc}",
-        )
+        pass
 
     @classmethod
     def supports_code(cls, code: int):
-        # Defaults to UnknownErrorCode
-        return getattr(cls, "CODE", -32001) == code
+        pass
 
     def to_response_error(self) -> ResponseError:
-        return ResponseError(code=self.code, message=self.message, data=self.data)
+        pass
 
 
 class JsonRpcInternalError(JsonRpcException):
@@ -88,13 +57,7 @@ class JsonRpcInternalError(JsonRpcException):
 
     @classmethod
     def of(cls, exc_info):
-        exc_type, exc_value, exc_tb = exc_info
-        return cls(
-            message="".join(
-                traceback.format_exception_only(exc_type, exc_value)
-            ).strip(),
-            data={"traceback": traceback.format_tb(exc_tb)},
-        )
+        pass
 
 
 class JsonRpcInvalidParams(JsonRpcException):
@@ -113,7 +76,7 @@ class JsonRpcMethodNotFound(JsonRpcException):
 
     @classmethod
     def of(cls, method: str):
-        return cls(message=cls.MESSAGE + ": " + method)
+        pass
 
 
 class JsonRpcParseError(JsonRpcException):
@@ -169,11 +132,11 @@ class JsonRpcServerError(JsonRpcException):
 
     @classmethod
     def supports_code(cls, code):
-        return _is_server_error_code(code)
+        pass
 
 
 def _is_server_error_code(code):
-    return -32099 <= code <= -32000
+    pass
 
 
 _EXCEPTIONS: Set[Type[JsonRpcException]] = {
